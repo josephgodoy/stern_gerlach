@@ -1,6 +1,6 @@
 # Stern Gerlach
 
-An interactive, black-and-white simulator of sequential Stern–Gerlach experiments, drawn like the black-box diagrams in quantum mechanics textbooks.
+An interactive simulator of sequential Stern–Gerlach experiments, drawn like the black-box diagrams in quantum mechanics textbooks, in black ink with red spin-up and blue spin-down beams.
 
 **Run it in your browser:** https://josephgodoy.github.io/stern_gerlach/
 
@@ -17,7 +17,9 @@ A beam of spin-½ electrons leaves an oven and passes through a chain of Stern�
 - Fire 1 to 100,000 electrons per shot, or stream them. With one electron per shot, the detector it hits flashes and its path is written out.
 - Presets for the classic sequences, including Z then X then Z and its recombined version.
 - The setup is kept in the address bar (for example `#u-zp-xb-zp`), so it can be bookmarked or shared.
-- Black ink on white, in every color scheme.
+- Keys: **F** fires (hold it for a burst) and **S** starts or stops the stream. An optional sound plays a Geiger-counter click for each shot, with a high blip for spin up and a low one for spin down in one-electron mode.
+- Finding a mystery state's direction gets a small celebration.
+- Black ink on white with a splash of color: red for spin up, blue for spin down, yellow for the controls you press. The same look holds in every color scheme.
 
 ## Running it
 
@@ -42,7 +44,7 @@ The historical experiment (Stern and Gerlach, 1922) used silver atoms. Like most
 | Path | Contents |
 | --- | --- |
 | `index.html` | Page structure and explanatory notes |
-| `style.css` | Black-and-white styling |
+| `style.css` | Styling: black ink on white with red, blue and yellow accents |
 | `src/physics.js` | Spin-½ predictions and Monte Carlo simulation, no DOM |
 | `src/app.js` | Drawing, controls and counting |
 | `test/physics.test.js` | Tests for the physics |

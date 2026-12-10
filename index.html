@@ -12,7 +12,18 @@
 </head>
 <body>
 <header class="band top">
-  <h1>Stern Gerlach</h1>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 132 72" width="104" height="57" aria-hidden="true" focusable="false">
+      <path d="M2 36 H40" stroke="#000" stroke-width="4" fill="none"/>
+      <rect x="45" y="19" width="34" height="36" fill="#000"/>
+      <rect x="40" y="14" width="34" height="36" fill="#fff" stroke="#000" stroke-width="2.5"/>
+      <path d="M74 25 C96 25 100 11 120 11" stroke="#ff4b2b" stroke-width="4" fill="none"/>
+      <path d="M74 39 C96 39 100 61 120 61" stroke="#2563ff" stroke-width="4" fill="none"/>
+      <circle cx="123" cy="11" r="6" fill="#ff4b2b"/>
+      <circle cx="123" cy="61" r="6" fill="#2563ff"/>
+    </svg>
+    <h1>Stern Gerlach</h1>
+  </div>
   <p class="lede">Fire a beam of spin-½ electrons through a chain of Stern–Gerlach devices. Each device measures spin along its axis and splits the beam into spin up (+) and spin down (−). Pick an experiment or build your own, fire the beam, and read the counts under each device.</p>
 </header>
 
@@ -40,9 +51,13 @@
     </div>
   </div>
   <div class="go">
-    <button class="primary big" id="fire">Fire beam</button>
-    <button id="stream" aria-pressed="false">Stream</button>
-    <button id="reset">Reset</button>
+    <div class="btns">
+      <button class="primary big" id="fire">Fire beam</button>
+      <button id="stream" aria-pressed="false">Stream</button>
+      <button id="reset">Reset</button>
+      <button id="sound" aria-pressed="false">Sound off</button>
+    </div>
+    <p class="keys">Keys: <kbd>F</kbd> fire (hold for a burst) · <kbd>S</kbd> stream</p>
   </div>
 </section>
 
@@ -60,8 +75,8 @@
 <section class="band notes">
   <div>
     <h2>Reading a device</h2>
-    <p>Each card counts the electrons that entered the device and how many left spin up (+) or spin down (−). In the bar, black is spin up and white is spin down. The small mark is the quantum-mechanical prediction, and the bracket under the bar shows where the measured split lands in 95% of runs of this size. Fire more electrons and the bracket tightens.</p>
-    <p>Labels on the beams, such as |+z⟩, name the spin state each beam carries. A blocked beam ends in a black bar.</p>
+    <p>Each card counts the electrons that entered the device and how many left spin up (+) or spin down (−). <span class="up">Red is spin up</span> and <span class="dn">blue is spin down</span>, on the beams, the detectors and the bar. The small mark is the quantum-mechanical prediction, and the bracket under the bar shows where the measured split lands in 95% of runs of this size. Fire more electrons and the bracket tightens.</p>
+    <p>Labels on the beams, such as |+z⟩, name the spin state each beam carries. A black beam is unpolarized or unknown. A blocked beam ends in a black bar.</p>
   </div>
   <div>
     <h2>The rule</h2>
@@ -72,16 +87,16 @@
   <div>
     <h2>Things to try</h2>
     <p><b>Z, then Z:</b> every electron comes out spin up. <b>Z, then X, then Z:</b> half come out spin down again, because measuring X erases what Z found. <b>Z, then X recombined, then Z:</b> all spin up again, because no one looked at X.</p>
-    <p><b>Mystery spin state:</b> tilt a device until it reads 100% spin up, then reveal the answer. <b>One electron at a time:</b> pick 1 per shot and watch each electron choose a detector at random.</p>
+    <p><b>Mystery spin state:</b> tilt a device until it reads 100% spin up and you’ll get a celebration. Stuck? Reveal the answer. <b>One electron at a time:</b> pick 1 per shot, turn the sound on, and listen to each electron choose a detector at random.</p>
     <p>The link in the address bar holds your setup, so you can bookmark or share it. The historical experiment (1922) used silver atoms; like most textbooks, this simulation idealizes the beam as spin-½ electrons.</p>
   </div>
 </section>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
-      <path d="M0,1 L10,5 L0,9 z" fill="#000"/>
-    </marker>
+    <marker id="arrow-mix" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#000"/></marker>
+    <marker id="arrow-up" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#ff4b2b"/></marker>
+    <marker id="arrow-dn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#2563ff"/></marker>
   </defs>
 </svg>
 <script src="src/physics.js"></script>
