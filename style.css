@@ -1,0 +1,85 @@
+/*
+VOICE: a textbook figure: calm, exact, black ink on white paper.
+IDEA: the black-box Stern-Gerlach diagrams of a quantum mechanics text, made live.
+PICTURE: the chain of boxes itself; beams are ink lines whose weight follows their intensity.
+COLOUR and TYPE: black and white only, greys for secondary text; STIX Two Text throughout.
+LAYOUT: modest title, one row of controls, then the apparatus as a wide scroller with a tally card under each box.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#f1f1f1);--mute:light-dark(#5c5c5c,#a6a6a6);--rule:light-dark(#d8d8d8,#2f2f2f);--soft:light-dark(#f2f2f2,#1a1a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "STIX Two Text","Times New Roman",Times,serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.top{padding-bottom:12px}
+h1{font-size:clamp(34px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:600;text-wrap:balance}
+.lede{max-width:64ch;margin:0;color:var(--mute)}
+
+.controls{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;padding-block:16px;border-block:1px solid var(--rule)}
+.group{display:flex;flex-direction:column;gap:6px}
+.actions{flex-direction:row;flex-wrap:wrap;gap:8px}
+.lbl{font-size:14px;color:var(--mute)}
+.total{flex-basis:100%;margin:0;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+
+button,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:2px;min-height:44px;padding:0 16px;cursor:pointer}
+select{padding-right:8px}
+button:hover{background:var(--soft)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:disabled{opacity:.3;cursor:not-allowed;background:var(--bg)}
+.primary,.primary:hover,button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--ink);color:var(--bg)}
+.seg{display:flex}
+.seg button{border-radius:0;margin-left:-1.5px;padding:0 12px;flex:1 1 auto}
+.seg button:first-child{margin-left:0}
+
+.stage-wrap{padding-block:clamp(20px,3vw,36px) 8px}
+.stage{display:flex;align-items:flex-start;overflow-x:auto;padding:0 max(5vw,16px) 20px}
+.col{flex:none;width:240px}
+.col.src{width:150px}
+.col.last{width:300px}
+.fig svg{display:block}
+.card{width:200px;font-size:15px;line-height:1.4}
+.src .card{width:130px;color:var(--mute);font-size:14px}
+.card h2{font-size:17px;font-weight:600;margin:0}
+.card p{margin:8px 0 0}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.x{min-height:36px;min-width:36px;padding:0;font-size:20px;line-height:1;border-color:var(--rule)}
+.angles{display:grid;gap:4px;margin-top:8px}
+.angles label{display:grid;grid-template-columns:16px minmax(0,1fr) 40px;align-items:center;gap:8px;font-style:italic}
+.angles output{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--ink);width:100%;height:28px;margin:0}
+
+.tally{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+.tally th{text-align:left;font-weight:400;padding:3px 0}
+.tally td{text-align:right;padding:3px 0 3px 8px;white-space:nowrap}
+.tally tr+tr{border-top:1px solid var(--rule)}
+.tally .pct{color:var(--mute);width:58px}
+.split{position:relative;height:12px;border:1.5px solid var(--ink);margin:12px 0 0}
+.split i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0}
+.split b{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:var(--bg);border-inline:1.5px solid var(--ink)}
+.pred{color:var(--mute);font-size:14px}
+.row{margin-top:12px}
+.row .lbl{display:block;margin-bottom:4px}
+.seg.small button{min-height:40px;font-size:15px}
+
+.addbtn{margin:52px 0 0 12px;width:128px;height:96px;border-style:dashed;line-height:1.25;padding:0 12px}
+
+.beam{fill:none;stroke:currentColor}
+.beam.none{stroke-dasharray:2 4;opacity:.45}
+.flow .beam:not(.none){stroke-dasharray:7 5;animation:run .45s linear infinite}
+@keyframes run{to{stroke-dashoffset:-12}}
+.box{fill:var(--bg);stroke:currentColor;stroke-width:2}
+.oven{fill:none;stroke:currentColor;stroke-width:1.5}
+.axis{font-size:34px;font-style:italic;fill:currentColor}
+.port{font-size:19px;fill:currentColor}
+.tiny{font-size:11px;fill:var(--mute)}
+.small{font-size:12px;fill:var(--mute)}
+.det{fill:var(--bg);stroke:currentColor;stroke-width:1.5}
+.detn{font-size:16px;fill:currentColor;font-variant-numeric:tabular-nums}
+.hit{fill:transparent;cursor:pointer}
+.hit:hover{fill:var(--soft);fill-opacity:.6}
+
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 40px;border-top:1px solid var(--rule);font-size:16px}
+.notes h2{font-size:20px;font-weight:600;margin:0 0 6px}
+.notes p{margin:0 0 10px;max-width:62ch}
+
+@media (prefers-reduced-motion:reduce){.flow .beam:not(.none){animation:none}}
+@media (max-width:600px){body{font-size:16px}.controls{gap:14px 20px}}

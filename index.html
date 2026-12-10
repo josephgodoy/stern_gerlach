@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stern Gerlach</title>
+<meta name="claude:search" content="An interactive simulator of sequential Stern-Gerlach experiments. Chain black-box Stern-Gerlach devices, choose each device's measurement axis and which output beam continues, fire a beam of spin-1/2 electrons, and read the spin-up and spin-down counts at every device. Drawn in black and white like a quantum mechanics textbook figure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band top">
+  <h1>Stern Gerlach</h1>
+  <p class="lede">Send a beam of spin-½ electrons through a chain of Stern–Gerlach devices. Each box measures spin along its axis and splits the beam in two. Choose which beam goes on to the next box, then fire and read the counts.</p>
+</header>
+
+<section class="band controls" aria-label="Beam controls">
+  <div class="group">
+    <span class="lbl" id="shot-lbl">Electrons per shot</span>
+    <div class="seg" role="group" aria-labelledby="shot-lbl" id="shot">
+      <button data-n="100">100</button><button data-n="1000">1,000</button><button data-n="10000">10,000</button><button data-n="100000">100,000</button>
+    </div>
+  </div>
+  <div class="group actions">
+    <button class="primary" id="fire">Fire beam</button>
+    <button id="stream" aria-pressed="false">Stream</button>
+    <button id="reset">Reset counts</button>
+  </div>
+  <div class="group">
+    <label class="lbl" for="preset">Experiment</label>
+    <select id="preset">
+      <option value="custom">Custom</option>
+      <option value="z">Single device, Z</option>
+      <option value="zz">Z, then Z again</option>
+      <option value="zmz">Z (− beam), then Z</option>
+      <option value="zx">Z, then X</option>
+      <option value="zy">Z, then Y</option>
+      <option value="zxz">Z, then X, then Z</option>
+      <option value="zn">Z, then tilted 60°</option>
+    </select>
+  </div>
+  <p class="total" id="total" aria-live="polite"></p>
+</section>
+
+<main class="stage-wrap">
+  <div class="stage" id="stage"></div>
+</main>
+
+<section class="band notes">
+  <div>
+    <h2>Reading a device</h2>
+    <p>Each card counts the electrons that entered the box and how many left through its + and − ports. In the split bar, the filled part is spin + and the empty part spin −, and the thin mark shows the quantum-mechanical prediction. Measured counts scatter around the mark; fire more electrons and the scatter shrinks.</p>
+    <p>Click a port on the drawing, or use “Next device gets”, to choose which beam continues. The other beam is blocked.</p>
+  </div>
+  <div>
+    <h2>The rule</h2>
+    <p>An electron that left a device along axis <i>n̂</i>₁ through the + port leaves the next device, along <i>n̂</i>₂, through + with probability (1 + <i>n̂</i>₁·<i>n̂</i>₂)/2 = cos²(α/2), where α is the angle between the axes. The oven’s beam is unpolarized, so the first device always splits 50/50.</p>
+    <p>For the tilted axis <i>n̂</i>, θ is measured from Z and φ from X toward Y.</p>
+  </div>
+  <div>
+    <h2>Things to try</h2>
+    <p><b>Z, then Z:</b> every electron comes out +. <b>Z, then X:</b> a 50/50 split. <b>Z, then X, then Z:</b> half come out − again, because measuring X erases what Z found.</p>
+    <p>The historical experiment (1922) used silver atoms. Like most textbooks, this simulation idealizes the beam as spin-½ electrons.</p>
+  </div>
+</section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="currentColor"/>
+    </marker>
+  </defs>
+</svg>
+<script src="src/physics.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
