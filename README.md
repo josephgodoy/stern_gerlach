@@ -2,6 +2,8 @@
 
 An interactive, black-and-white simulator of sequential Stern–Gerlach experiments, drawn like the black-box diagrams in quantum mechanics textbooks.
 
+**Run it in your browser:** https://josephgodoy.github.io/stern_gerlach/
+
 A beam of spin-½ electrons leaves an oven and passes through a chain of Stern–Gerlach devices. Each device measures spin along its axis and splits the beam into a **+** and a **−** output. You choose which output continues to the next device; the other is blocked. The last device sends both outputs to detectors.
 
 ## Features
@@ -16,7 +18,9 @@ A beam of spin-½ electrons leaves an oven and passes through a chain of Stern�
 
 ## Running it
 
-There is no build step or dependency. Open `index.html` in a browser, or serve the folder:
+The app is hosted on GitHub Pages at https://josephgodoy.github.io/stern_gerlach/ and redeploys on every push to `main`.
+
+To run it locally there is no build step or dependency. Open `index.html` in a browser, or serve the folder:
 
 ```bash
 python3 -m http.server 8000
@@ -47,3 +51,7 @@ With Node.js 18 or later:
 ```bash
 node --test
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
