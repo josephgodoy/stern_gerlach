@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { axisVector, theory, simulate } = require('../src/physics.js');
+const { axisVector, theory, simulate, randomDirection } = require('../src/physics.js');
 
 // Small seeded generator so statistical tests are repeatable.
 function mulberry32(seed) {
@@ -74,4 +74,45 @@ test('simulated counts agree with theory within 4 standard deviations', () => {
 test('certain outcomes are exact', () => {
   const r = simulate([{ axis: 'x', pass: '+' }, { axis: 'x' }], 10000, mulberry32(7));
   assert.equal(r[1].down, 0);
+});
+
+test('a prepared source sets the incoming state', () => {
+  close(theory([{ axis: 'z' }], { kind: 'prepared', axis: 'z', sign: '+' })[0].pUp, 1);
+  close(theory([{ axis: 'z' }], { kind: 'prepared', axis: 'z', sign: '-' })[0].pUp, 0);
+  close(theory([{ axis: 'z' }], { kind: 'prepared', axis: 'x', sign: '+' })[0].pUp, 0.5);
+  close(theory([{ axis: 'x' }], { kind: 'prepared', axis: 'n', theta: 90, phi: 0, sign: '+' })[0].pUp, 1);
+});
+
+test('a mystery source is found by aligning a device with it', () => {
+  const source = { kind: 'mystery', hidden: { theta: 63, phi: 211 } };
+  close(theory([{ axis: 'n', theta: 63, phi: 211 }], source)[0].pUp, 1);
+  const r = simulate([{ axis: 'n', theta: 63, phi: 211 }], 2000, mulberry32(3), source);
+  assert.equal(r[0].down, 0);
+});
+
+test('random directions are whole degrees in range', () => {
+  const rng = mulberry32(9);
+  for (let k = 0; k < 500; k++) {
+    const { theta, phi } = randomDirection(rng);
+    assert.ok(Number.isInteger(theta) && theta >= 0 && theta <= 180);
+    assert.ok(Number.isInteger(phi) && phi >= 0 && phi < 360);
+  }
+});
+
+test('recombining both beams leaves the state unchanged', () => {
+  const devices = [{ axis: 'z', pass: '+' }, { axis: 'x', pass: 'both' }, { axis: 'z' }];
+  const t = theory(devices);
+  assert.equal(t[1].recombined, true);
+  close(t[2].in, 0.5); close(t[2].pUp, 1);
+  const r = simulate(devices, 5000, mulberry32(5));
+  assert.equal(r[1].up + r[1].down, 0);
+  assert.equal(r[2].in, r[0].up);
+  assert.equal(r[2].down, 0);
+});
+
+test('the last device measures even if marked both', () => {
+  const t = theory([{ axis: 'z', pass: 'both' }]);
+  assert.equal(t[0].recombined, false);
+  const r = simulate([{ axis: 'z', pass: 'both' }], 1000, mulberry32(6));
+  assert.equal(r[0].up + r[0].down, 1000);
 });

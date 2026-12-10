@@ -3,12 +3,20 @@
  *
  * A device measures spin along a unit vector n. A pure spin state is a unit
  * Bloch vector r; the probability of the + outcome is (1 + r·n) / 2, and after
- * the measurement the state is +n or -n. The oven's beam is unpolarized, so
- * the first device sees a 50/50 split whatever its axis.
+ * the measurement the state is +n or -n.
  *
- * Device shape: { axis: 'x' | 'y' | 'z' | 'n', theta, phi, pass: '+' | '-' }
+ * Device shape: { axis: 'x' | 'y' | 'z' | 'n', theta, phi, pass: '+' | '-' | 'both' }
  *   theta, phi  polar and azimuthal angles in degrees (used when axis is 'n')
- *   pass        which output beam continues to the next device; the other is blocked
+ *   pass        which output beam continues to the next device; the other is
+ *               blocked. 'both' sends both beams on and recombines them without
+ *               recording the path (Feynman's modified Stern-Gerlach device):
+ *               nothing is measured and the spin state passes through unchanged.
+ *               The last device always sends both beams to detectors.
+ *
+ * Source shape (optional; unpolarized when omitted):
+ *   { kind: 'unpolarized' }
+ *   { kind: 'prepared', axis, theta, phi, sign: '+' | '-' }   every electron in |±n>
+ *   { kind: 'mystery', hidden: { theta, phi } }               every electron in a hidden |+n>
  *
  * Works as a browser script (window.SGPhysics) and as a CommonJS module.
  */
@@ -42,21 +50,43 @@
     return r ? clamp01((1 + dot(r, n)) / 2) : 0.5;
   }
 
+  /** Bloch vector of the source's electrons, or null for an unpolarized beam. */
+  function initialState(source) {
+    if (!source || source.kind === 'unpolarized') return null;
+    if (source.kind === 'prepared') {
+      const n = axisVector(source);
+      return source.sign === '-' ? neg(n) : n;
+    }
+    if (source.kind === 'mystery') return axisVector({ axis: 'n', ...source.hidden });
+    throw new Error('Unknown source: ' + source.kind);
+  }
+
+  /** A random direction, uniform over the sphere, in whole degrees. */
+  function randomDirection(rng = Math.random) {
+    return {
+      theta: Math.round(Math.acos(1 - 2 * rng()) / DEG),
+      phi: Math.floor(rng() * 360) % 360,
+    };
+  }
+
+  const recombines = (devices, i) => i < devices.length - 1 && devices[i].pass === 'both';
+
   /**
    * Exact predictions. For each device returns
-   *   in     fraction of the source beam that reaches it
-   *   pUp    probability that an electron entering it leaves through +
-   *   pDown  probability that it leaves through -
+   *   in          fraction of the source beam that reaches it
+   *   pUp, pDown  probabilities of leaving through + and - if it measures
+   *   recombined  true when both beams recombine, so nothing is measured
    */
-  function theory(devices) {
+  function theory(devices, source) {
     const out = [];
     let flux = 1;
-    let state = null;
+    let state = initialState(source);
     devices.forEach((d, i) => {
       const n = axisVector(d);
       const pUp = probUp(state, n);
-      out.push({ in: flux, pUp, pDown: 1 - pUp });
-      if (i < devices.length - 1) {
+      const recombined = recombines(devices, i);
+      out.push({ in: flux, pUp, pDown: 1 - pUp, recombined });
+      if (i < devices.length - 1 && !recombined) {
         const up = d.pass !== '-';
         flux *= up ? pUp : 1 - pUp;
         state = up ? n : neg(n);
@@ -68,19 +98,23 @@
   /**
    * Fire `count` electrons one at a time. Returns per-device tallies
    * { in, up, down }. Electrons leaving through a device's blocked port stop
-   * there; both ports of the last device lead to detectors.
+   * there; both ports of the last device lead to detectors. A recombining
+   * device counts electrons in but records no outcome.
    */
-  function simulate(devices, count, rng = Math.random) {
+  function simulate(devices, count, rng = Math.random, source) {
     const tallies = devices.map(() => ({ in: 0, up: 0, down: 0 }));
     const plus = devices.map(axisVector);
     const minus = plus.map(neg);
     const passUp = devices.map((d) => d.pass !== '-');
+    const skip = devices.map((d, i) => recombines(devices, i));
+    const start = initialState(source);
     const last = devices.length - 1;
     for (let e = 0; e < count && last >= 0; e++) {
-      let state = null;
+      let state = start;
       for (let i = 0; i <= last; i++) {
         const t = tallies[i];
         t.in++;
+        if (skip[i]) continue;
         const up = rng() < probUp(state, plus[i]);
         if (up) t.up++; else t.down++;
         if (i === last || up !== passUp[i]) break;
@@ -90,5 +124,5 @@
     return tallies;
   }
 
-  return { axisVector, probUp, theory, simulate };
+  return { axisVector, probUp, initialState, randomDirection, theory, simulate };
 });

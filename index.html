@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stern Gerlach</title>
-<meta name="claude:search" content="An interactive simulator of sequential Stern-Gerlach experiments. Chain black-box Stern-Gerlach devices, choose each device's measurement axis and which output beam continues, fire a beam of spin-1/2 electrons, and read the spin-up and spin-down counts at every device. Drawn in black ink on white like a quantum mechanics textbook figure.">
+<meta name="claude:search" content="An interactive simulator of sequential Stern-Gerlach experiments. Chain black-box Stern-Gerlach devices, choose each device's measurement axis and which output beam continues or recombines, pick an unpolarized, prepared or mystery source, fire spin-1/2 electrons singly or in bulk, and read the spin-up and spin-down counts at every device. Drawn in black ink on white like a quantum mechanics textbook figure.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap">
@@ -27,13 +27,16 @@
       <option value="zx">Z, then X</option>
       <option value="zy">Z, then Y</option>
       <option value="zxz">Z, then X, then Z</option>
+      <option value="zxbz">Z, then X recombined, then Z</option>
       <option value="zn">Z, then tilted 60°</option>
+      <option value="px">Prepared |+x⟩, then Z</option>
+      <option value="mystery">Mystery spin state</option>
     </select>
   </div>
   <div class="field">
     <span class="lbl" id="shot-lbl">Electrons per shot</span>
     <div class="seg" role="group" aria-labelledby="shot-lbl" id="shot">
-      <button data-n="100">100</button><button data-n="1000">1,000</button><button data-n="10000">10,000</button><button data-n="100000">100,000</button>
+      <button data-n="1">1</button><button data-n="100">100</button><button data-n="1000">1,000</button><button data-n="10000">10,000</button><button data-n="100000">100,000</button>
     </div>
   </div>
   <div class="go">
@@ -48,6 +51,7 @@
     <div class="stage" id="stage"></div>
     <figcaption>
       <span id="total" aria-live="polite"></span>
+      <span id="path" class="path" aria-live="polite" hidden></span>
       <span class="tip" id="tip">Click a + or − port on a box to choose which beam continues.</span>
     </figcaption>
   </figure>
@@ -56,18 +60,20 @@
 <section class="band notes">
   <div>
     <h2>Reading a device</h2>
-    <p>Each card counts the electrons that entered the device and how many left spin up (+) or spin down (−). In the bar, the black part is spin up and the white part spin down. The small mark shows the quantum-mechanical prediction. Measured counts scatter around it; fire more electrons and the scatter shrinks.</p>
-    <p>Only one beam goes on to the next device. The other is blocked, drawn as a black bar.</p>
+    <p>Each card counts the electrons that entered the device and how many left spin up (+) or spin down (−). In the bar, black is spin up and white is spin down. The small mark is the quantum-mechanical prediction, and the bracket under the bar shows where the measured split lands in 95% of runs of this size. Fire more electrons and the bracket tightens.</p>
+    <p>Labels on the beams, such as |+z⟩, name the spin state each beam carries. A blocked beam ends in a black bar.</p>
   </div>
   <div>
     <h2>The rule</h2>
-    <p>An electron that left a device along axis <i>n̂</i>₁ spin up leaves the next device, along <i>n̂</i>₂, spin up with probability (1 + <i>n̂</i>₁·<i>n̂</i>₂)/2 = cos²(α/2), where α is the angle between the axes. The oven’s beam is unpolarized, so the first device always splits 50/50.</p>
+    <p>An electron in state |+<i>n̂</i>₁⟩ leaves a device along <i>n̂</i>₂ spin up with probability (1 + <i>n̂</i>₁·<i>n̂</i>₂)/2 = cos²(α/2), where α is the angle between the axes. An unpolarized beam splits 50/50 on any axis.</p>
+    <p><b>Both</b> sends both beams on and merges them again without recording which path each electron took, as in Feynman’s modified Stern–Gerlach apparatus. Nothing is measured, so the spin state passes through unchanged.</p>
     <p>For the tilted axis <i>n̂</i>, θ is measured from Z and φ from X toward Y.</p>
   </div>
   <div>
     <h2>Things to try</h2>
-    <p><b>Z, then Z:</b> every electron comes out spin up. <b>Z, then X:</b> a 50/50 split. <b>Z, then X, then Z:</b> half come out spin down again, because measuring X erases what Z found.</p>
-    <p>The historical experiment (1922) used silver atoms. Like most textbooks, this simulation idealizes the beam as spin-½ electrons.</p>
+    <p><b>Z, then Z:</b> every electron comes out spin up. <b>Z, then X, then Z:</b> half come out spin down again, because measuring X erases what Z found. <b>Z, then X recombined, then Z:</b> all spin up again, because no one looked at X.</p>
+    <p><b>Mystery spin state:</b> tilt a device until it reads 100% spin up, then reveal the answer. <b>One electron at a time:</b> pick 1 per shot and watch each electron choose a detector at random.</p>
+    <p>The link in the address bar holds your setup, so you can bookmark or share it. The historical experiment (1922) used silver atoms; like most textbooks, this simulation idealizes the beam as spin-½ electrons.</p>
   </div>
 </section>
 

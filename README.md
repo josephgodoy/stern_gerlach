@@ -8,13 +8,16 @@ A beam of spin-½ electrons leaves an oven and passes through a chain of Stern�
 
 ## Features
 
-- Add up to eight devices, each fed by one output beam of the device before it.
+- Add up to eight devices, each fed by an output beam of the device before it.
 - Measurement axis per device: **Z**, **X**, **Y**, or a tilted axis **n̂** set by angles θ (from Z) and φ (from X toward Y).
-- Pick the beam that continues by clicking a port on the drawing or with the “Next device gets” buttons.
-- Fire 100 to 100,000 electrons per shot, or stream them continuously.
-- Each device shows how many electrons entered and how many came out spin + and spin −. A split bar compares the measured fractions with the quantum-mechanical prediction.
-- Preset experiments: Z then Z, Z then X, Z then X then Z, and others.
-- Light and dark themes follow the system setting.
+- Choose which beam goes on (**↑ Up** or **↓ Down**) by clicking a port on the drawing or with the card's buttons. **Both** sends both beams on and recombines them without recording the path (Feynman's modified Stern–Gerlach apparatus), so nothing is measured and the spin state passes through unchanged.
+- Each device shows how many electrons entered and how many came out spin up and spin down. A split bar compares the measured fraction with the quantum-mechanical prediction, and a bracket marks where 95% of runs of that size should land.
+- Beams are labelled with the kets they carry, such as |+z⟩ and |−x⟩.
+- Three sources: an unpolarized oven, a prepared state along any axis, or a **mystery state** with a hidden direction to find and then reveal.
+- Fire 1 to 100,000 electrons per shot, or stream them. With one electron per shot, the detector it hits flashes and its path is written out.
+- Presets for the classic sequences, including Z then X then Z and its recombined version.
+- The setup is kept in the address bar (for example `#u-zp-xb-zp`), so it can be bookmarked or shared.
+- Black ink on white, in every color scheme.
 
 ## Running it
 

@@ -29,7 +29,7 @@ button:active:not(:disabled){box-shadow:none;transform:none}
 select{appearance:none;-webkit-appearance:none;padding-right:40px;min-width:220px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center}
 
 .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--bg)}
-.seg button{border:0;border-left:1.5px solid var(--ink);border-radius:0;min-height:41px;padding:0 13px;flex:1 1 auto}
+.seg button{border:0;border-left:1.5px solid var(--ink);border-radius:0;min-height:41px;padding:0 12px;flex:1 1 auto;white-space:nowrap}
 .seg button:first-child{border-left:0}
 .seg button:hover:not(:disabled){box-shadow:none;transform:none;text-decoration:underline;text-underline-offset:4px}
 .seg button[aria-pressed=true]:hover{text-decoration:none}
@@ -42,15 +42,16 @@ select{appearance:none;-webkit-appearance:none;padding-right:40px;min-width:220p
 .stage{display:flex;align-items:flex-start;overflow-x:auto;padding:16px 16px 24px;scrollbar-color:var(--ink) var(--bg)}
 figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;border-top:1.5px solid var(--ink);padding:12px 24px;font-size:15px;font-variant-numeric:tabular-nums}
 .tip{font-style:italic}
+.path{flex-basis:100%;order:3;font-weight:600}
+.path[hidden]{display:none}
 
 .col{flex:none;width:240px}
-.col.src{width:140px}
+.col.src{width:200px}
 .col.last{width:320px}
 .fig svg{display:block}
 .card{width:212px;margin-left:14px;font-size:15px;line-height:1.4;border:1.5px solid var(--ink);border-radius:10px;padding:12px 14px 14px;background:var(--bg)}
-.src .card{border:0;padding:0;margin:0;width:130px;font-size:14px;font-style:italic}
+.src .card{margin-left:0;width:184px}
 .card h2{font-size:18px;font-weight:600;margin:0}
-.src .card h2{font-style:normal;font-size:16px}
 .card p{margin:8px 0 0}
 .head{display:flex;justify-content:space-between;align-items:center;min-height:36px;margin-bottom:10px}
 .x{min-height:36px;min-width:36px;padding:0;border-color:transparent;font-size:22px;line-height:1}
@@ -75,10 +76,19 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .split i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0;transition:width .15s}
 .split b{position:absolute;top:-6px;bottom:-6px;width:5px;margin-left:-2.5px;background:var(--bg);border:1.5px solid var(--ink);border-radius:2px}
 .pred{font-size:14px;font-style:italic}
+.card select{min-width:0;width:100%;min-height:40px;font-size:15px;padding:0 30px 0 12px;background-position:right 11px center}
+.card .lbl{display:block;margin:12px 0 6px}
+.sign{display:flex;margin-top:10px}
+.nw{white-space:nowrap}
+.reveal{font-weight:600;font-variant-numeric:tabular-nums}
+.btnrow{display:flex;gap:8px;margin-top:12px}
+.btnrow button{flex:1 1 0;min-height:40px;padding:0 8px;font-size:15px;white-space:nowrap}
+.range{position:relative;height:9px;margin-top:3px}
+.range u{position:absolute;top:0;height:7px;border:1.5px solid var(--ink);border-top:0;visibility:hidden}
 .row{margin-top:12px;padding-top:12px;border-top:1px dotted var(--ink)}
 .row .lbl{display:block;margin-bottom:6px}
 .row .seg{display:flex}
-.seg.small button{min-height:40px;font-size:15px}
+.seg.small button{min-height:40px;font-size:15px;padding:0 6px}
 
 .add{width:auto}
 .addbtn{margin:52px 8px 0 12px;width:136px;height:96px;border-style:dashed;border-radius:10px;line-height:1.3;padding:0 14px;font-size:16px}
@@ -103,6 +113,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .detn{font-size:18px;font-weight:600;fill:var(--ink);font-variant-numeric:tabular-nums}
 .hit{fill:transparent;cursor:pointer}
 .hit:hover{stroke:var(--ink);stroke-dasharray:3 3}
+.ket{font-size:14px;fill:var(--ink)}
+.click .det{fill:var(--ink)}
+.click .detn{fill:var(--bg)}
 
 /* Notes */
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 40px;font-size:16px}
