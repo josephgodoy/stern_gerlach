@@ -15,12 +15,13 @@
   const STORE = 'stern-gerlach-v1';
 
   // Diagram geometry (SVG user units = CSS px).
-  const H = 200, CY = 100, BX0 = 50, BX1 = 150, PUP = 76, PDN = 124;
+  const H = 200, CY = 100, BX0 = 70, BX1 = 170, PUP = 76, PDN = 124;
 
   const $ = (s, el = document) => el.querySelector(s);
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  const pct = (p) => +(p * 100).toFixed(1) + '%';
   const sw = (f) => (0.9 + 3.6 * f).toFixed(2);
-  const sign = (p) => (p === '-' ? '−' : '+');
+  const dw = (f) => (2.6 + 4.4 * f).toFixed(2);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const clampInt = (v, lo, hi, dflt) => {
@@ -58,6 +59,7 @@
   const stage = $('#stage');
   const total = $('#total');
   const presetSel = $('#preset');
+  const tip = $('#tip');
 
   function resetCounts() {
     S.counts = S.devices.map(() => ({ in: 0, up: 0, down: 0 }));
@@ -68,57 +70,66 @@
   /* ---------- drawing ---------- */
 
   function sourceSVG() {
-    return `<svg viewBox="0 0 150 ${H}" width="150" height="${H}" role="img" aria-label="Oven producing an unpolarized beam">
-      <rect class="oven" x="14" y="64" width="62" height="72" rx="3"/>
-      <path class="oven" d="M24 122 l6 -8 l6 8 l6 -8 l6 8 l6 -8 l6 8"/>
-      <text class="small" x="45" y="92" text-anchor="middle">oven</text>
-      <rect x="76" y="95" width="8" height="10" fill="currentColor"/>
-      <line x1="112" y1="66" x2="112" y2="96" stroke="currentColor" stroke-width="3"/>
-      <line x1="112" y1="104" x2="112" y2="134" stroke="currentColor" stroke-width="3"/>
-      <line class="beam" x1="84" y1="${CY}" x2="150" y2="${CY}" stroke-width="${sw(1)}"/>
+    return `<svg viewBox="0 0 140 ${H}" width="140" height="${H}" role="img" aria-label="Oven producing an unpolarized beam">
+      <rect class="shade" x="11" y="69" width="62" height="72" rx="4"/>
+      <rect class="oven-body" x="6" y="64" width="62" height="72" rx="4"/>
+      <path class="line" d="M16 122 l6 -8 l6 8 l6 -8 l6 8 l6 -8 l6 8"/>
+      <text class="tiny" x="37" y="92" text-anchor="middle">oven</text>
+      <rect class="shade" x="68" y="95" width="8" height="10"/>
+      <rect class="shade" x="100" y="64" width="4" height="32"/>
+      <rect class="shade" x="100" y="104" width="4" height="32"/>
+      ${beam(`M76 ${CY} H140`, 1)}
     </svg>`;
   }
 
   function beam(d, flux, extra = '') {
-    return `<path class="beam${flux > 1e-9 ? '' : ' none'}" d="${d}" stroke-width="${sw(flux)}" ${extra}/>`;
+    if (flux <= 1e-9) return `<path class="beam none" d="${d}" stroke-width="1" ${extra}/>`;
+    return `<path class="beam" d="${d}" stroke-width="${sw(flux)}" ${extra}/><path class="dots" d="${d}" stroke-width="${dw(flux)}"/>`;
   }
 
   function axisLabel(d) {
-    if (d.axis !== 'n') return `<text class="axis" x="92" y="${CY + 12}" text-anchor="middle">${d.axis.toUpperCase()}</text>`;
-    return `<text class="axis" x="92" y="${CY + 2}" text-anchor="middle">n̂</text>
-      <text class="small" x="92" y="${CY + 28}" text-anchor="middle">θ ${d.theta}°  φ ${d.phi}°</text>`;
+    const x = BX0 + 44, cx = (BX0 + BX1) / 2 + 3;
+    if (d.axis !== 'n') return `<text class="axis" x="${x}" y="${CY + 12}" text-anchor="middle">${d.axis.toUpperCase()}</text>`;
+    return `<text class="axis" x="${x}" y="${CY + 12}" text-anchor="middle">n̂</text>
+      <text class="small" x="${cx}" y="${CY + 74}" text-anchor="middle">θ ${d.theta}°  φ ${d.phi}°</text>`;
   }
 
   function deviceSVG(i, d, th, last) {
-    const W = last ? 300 : 240;
+    const W = last ? 320 : 240;
     const fUp = th.in * th.pUp, fDn = th.in * th.pDown;
     const name = d.axis === 'n' ? `tilted axis, theta ${d.theta} degrees, phi ${d.phi} degrees` : `${d.axis.toUpperCase()} axis`;
     let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Device ${i + 1}: Stern-Gerlach device along the ${name}">`;
     s += beam(`M0 ${CY} H${BX0}`, th.in, 'marker-end="url(#arrow)"');
 
     if (last) {
-      s += beam(`M${BX1} ${PUP} C190 ${PUP} 190 60 222 60`, fUp, 'marker-end="url(#arrow)"');
-      s += beam(`M${BX1} ${PDN} C190 ${PDN} 190 140 222 140`, fDn, 'marker-end="url(#arrow)"');
-      s += `<rect class="det" x="224" y="42" width="70" height="36" rx="2"/><text class="detn" data-k="detup" x="259" y="66" text-anchor="middle">0</text>
-        <rect class="det" x="224" y="122" width="70" height="36" rx="2"/><text class="detn" data-k="detdn" x="259" y="146" text-anchor="middle">0</text>
-        <text class="tiny" x="259" y="34" text-anchor="middle">detector +</text>
-        <text class="tiny" x="259" y="172" text-anchor="middle">detector −</text>`;
+      const dx = BX1 + 62;
+      s += beam(`M${BX1} ${PUP} C${BX1 + 34} ${PUP} ${BX1 + 34} 56 ${dx - 2} 56`, fUp, 'marker-end="url(#arrow)"');
+      s += beam(`M${BX1} ${PDN} C${BX1 + 34} ${PDN} ${BX1 + 34} 144 ${dx - 2} 144`, fDn, 'marker-end="url(#arrow)"');
+      for (const [y, k, label, ly] of [[56, 'detup', 'spin up', 28], [144, 'detdn', 'spin down', 182]]) {
+        s += `<rect class="shade" x="${dx + 4}" y="${y - 16}" width="76" height="36" rx="4"/>
+          <rect class="det" x="${dx}" y="${y - 20}" width="76" height="36" rx="4"/>
+          <text class="detn" data-k="${k}" x="${dx + 38}" y="${y + 5}" text-anchor="middle">0</text>
+          <text class="tiny" x="${dx + 38}" y="${ly}" text-anchor="middle">${label}</text>`;
+      }
     } else {
       const upPass = d.pass !== '-';
       const py = upPass ? PUP : PDN, qy = upPass ? PDN : PUP;
       const qy2 = upPass ? qy + 16 : qy - 16;
-      s += beam(`M${BX1} ${py} C196 ${py} 196 ${CY} ${W} ${CY}`, upPass ? fUp : fDn);
-      s += beam(`M${BX1} ${qy} L184 ${qy2}`, upPass ? fDn : fUp);
-      s += `<rect x="184" y="${qy2 - 13}" width="9" height="26" fill="currentColor"/>`;
-      s += `<rect class="hit" data-act="pass" data-v="+" x="${BX1}" y="40" width="72" height="${CY - 40}"><title>Send the + beam to device ${i + 2}</title></rect>
-        <rect class="hit" data-act="pass" data-v="-" x="${BX1}" y="${CY}" width="72" height="${CY - 40}"><title>Send the − beam to device ${i + 2}</title></rect>`;
+      s += beam(`M${BX1} ${py} C${BX1 + 40} ${py} ${BX1 + 32} ${CY} ${W} ${CY}`, upPass ? fUp : fDn);
+      s += beam(`M${BX1} ${qy} L${BX1 + 34} ${qy2}`, upPass ? fDn : fUp);
+      s += `<rect class="shade" x="${BX1 + 34}" y="${qy2 - 14}" width="9" height="28" rx="1"/>`;
     }
 
-    s += `<rect class="box" x="${BX0}" y="52" width="${BX1 - BX0}" height="96"/>
-      <text class="tiny" x="${BX0 + 7}" y="66">SG</text>
+    s += `<rect class="shade" x="${BX0 + 6}" y="58" width="${BX1 - BX0}" height="96"/>
+      <rect class="box" x="${BX0}" y="52" width="${BX1 - BX0}" height="96"/>
+      <text class="tiny" x="${BX0 + 8}" y="68">SG</text>
       ${axisLabel(d)}
-      <text class="port" x="${BX1 - 8}" y="${PUP + 6}" text-anchor="end">+</text>
-      <text class="port" x="${BX1 - 8}" y="${PDN + 6}" text-anchor="end">−</text>`;
+      <text class="port" x="${BX1 - 9}" y="${PUP + 6}" text-anchor="end">+</text>
+      <text class="port" x="${BX1 - 9}" y="${PDN + 6}" text-anchor="end">−</text>`;
+    if (!last) {
+      s += `<rect class="hit" data-act="pass" data-v="+" x="${BX1 - 30}" y="44" width="${W - BX1 + 28}" height="${CY - 46}" rx="6"><title>Send the spin-up beam to device ${i + 2}</title></rect>
+        <rect class="hit" data-act="pass" data-v="-" x="${BX1 - 30}" y="${CY + 2}" width="${W - BX1 + 28}" height="${CY - 46}" rx="6"><title>Send the spin-down beam to device ${i + 2}</title></rect>`;
+    }
     return s + '</svg>';
   }
 
@@ -130,18 +141,20 @@
         <label>φ<input type="range" min="0" max="359" value="${d.phi}" data-act="phi" aria-label="Device ${i + 1} azimuthal angle phi"><output data-k="phi">${d.phi}°</output></label>
       </div>`;
     const pass = last
-      ? '<p class="pred">Both beams go to detectors.</p>'
-      : `<div class="row"><span class="lbl">Next device gets</span><div class="seg small" role="group" aria-label="Beam sent to device ${i + 2}">
-          <button data-act="pass" data-v="+" aria-pressed="${d.pass !== '-'}">+ beam</button><button data-act="pass" data-v="-" aria-pressed="${d.pass === '-'}">− beam</button>
+      ? '<p class="row pred">Both beams go to the detectors.</p>'
+      : `<div class="row"><span class="lbl">Send on to device ${i + 2}</span><div class="seg small" role="group" aria-label="Beam sent to device ${i + 2}">
+          <button data-act="pass" data-v="+" aria-pressed="${d.pass !== '-'}">↑ Up</button><button data-act="pass" data-v="-" aria-pressed="${d.pass === '-'}">↓ Down</button>
         </div></div>`;
+    const remove = S.devices.length > 1
+      ? `<button class="x" data-act="remove" aria-label="Remove device ${i + 1}" title="Remove device">×</button>` : '';
     return `<div class="card">
-      <div class="head"><h2>Device ${i + 1}</h2><button class="x" data-act="remove" aria-label="Remove device ${i + 1}"${S.devices.length < 2 ? ' disabled' : ''}>×</button></div>
+      <div class="head"><h2>Device ${i + 1}</h2>${remove}</div>
       <div class="seg" role="group" aria-label="Measurement axis of device ${i + 1}">${axisBtns}</div>
       ${angles}
       <table class="tally"><tbody>
-        <tr><th scope="row">In</th><td data-k="in">0</td><td class="pct"></td></tr>
-        <tr><th scope="row">Spin +</th><td data-k="up">0</td><td class="pct" data-k="uppct">—</td></tr>
-        <tr><th scope="row">Spin −</th><td data-k="down">0</td><td class="pct" data-k="dnpct">—</td></tr>
+        <tr><th scope="row">Entered</th><td class="big-n" data-k="in">0</td><td class="pct"></td></tr>
+        <tr><th scope="row">↑ Spin up</th><td data-k="up">0</td><td class="pct" data-k="uppct">—</td></tr>
+        <tr><th scope="row">↓ Spin down</th><td data-k="down">0</td><td class="pct" data-k="dnpct">—</td></tr>
       </tbody></table>
       <div class="split" aria-hidden="true"><i data-k="bar"></i><b data-k="tick"></b></div>
       <p class="pred" data-k="pred"></p>
@@ -151,16 +164,29 @@
 
   function render() {
     const n = S.devices.length;
-    let html = `<div class="col src"><div class="fig">${sourceSVG()}</div><div class="card"><h2>Source</h2><p>Unpolarized spin-½ beam, collimated by two slits.</p></div></div>`;
+    let html = `<div class="col src"><div class="fig">${sourceSVG()}</div><div class="card"><h2>Source</h2><p>An oven sends out an unpolarized beam, narrowed by two slits.</p></div></div>`;
     S.devices.forEach((d, i) => {
       const last = i === n - 1;
       html += `<div class="col dev${last ? ' last' : ''}" data-i="${i}"><div class="fig" data-k="fig"></div>${cardHTML(i, d, last)}</div>`;
     });
-    html += `<div class="col add"><button class="addbtn" data-act="add"${n >= MAX ? ' disabled' : ''}>+ Add device</button></div>`;
+    html += n < MAX
+      ? '<div class="col add"><button class="addbtn" data-act="add">+ Add device</button></div>'
+      : `<div class="col add"><p class="maxnote">Up to ${MAX} devices.</p></div>`;
     stage.innerHTML = html;
     presetSel.value = S.preset;
     drawDevices();
+    edge();
   }
+
+  // Fade the right edge while more of the apparatus is off to the side.
+  const plate = stage.parentElement;
+  function edge() {
+    const wide = stage.scrollWidth > stage.clientWidth + 4;
+    plate.classList.toggle('more', stage.scrollLeft + stage.clientWidth < stage.scrollWidth - 4);
+    tip.textContent = (wide ? 'Scroll sideways to see every device. ' : '') + 'Click a + or \u2212 port on a box to choose which beam continues.';
+  }
+  stage.addEventListener('scroll', edge, { passive: true });
+  window.addEventListener('resize', edge);
 
   // Redraw the diagrams and predictions (they depend only on the configuration).
   function drawDevices() {
@@ -172,7 +198,7 @@
       $('[data-k=fig]', col).innerHTML = deviceSVG(i, S.devices[i], th, i === n - 1);
       $('[data-k=tick]', col).style.left = (th.pUp * 100).toFixed(2) + '%';
       $('[data-k=pred]', col).textContent = th.in > 1e-9
-        ? `Predicted ${(th.pUp * 100).toFixed(1)}% + and ${(th.pDown * 100).toFixed(1)}% − · reaches ${(th.in * 100).toFixed(1)}% of the beam`
+        ? `Theory: ${pct(th.pUp)} up, ${pct(th.pDown)} down. Gets ${pct(th.in)} of the oven’s beam.`
         : 'No electrons can reach this device.';
     });
     updateCounts();
@@ -193,7 +219,7 @@
     const lastIn = S.shown.length ? S.shown[S.shown.length - 1].in : 0;
     total.textContent = S.fired
       ? `${fmt(S.shownFired)} electrons fired · ${fmt(lastIn)} reached device ${S.devices.length}`
-      : 'No electrons fired yet. Press “Fire beam”.';
+      : 'No electrons fired yet. Press Fire beam to start.';
   }
 
   /* ---------- counting animation ---------- */
@@ -270,7 +296,7 @@
       S.preset = 'custom';
       changed();
       const btn = $('.addbtn', stage);
-      (btn && !btn.disabled ? btn : $(`.col.dev[data-i="${S.devices.length - 1}"] .x`, stage))?.focus();
+      (btn || $(`.col.dev[data-i="${S.devices.length - 1}"] [data-act=axis][aria-pressed=true]`, stage))?.focus();
       stage.scrollTo({ left: stage.scrollWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       return;
     }
@@ -280,6 +306,7 @@
       S.preset = 'custom';
       const next = Math.min(i, S.devices.length - 1);
       changed({ focus: `.col.dev[data-i="${next}"] .x` });
+      if (!stage.contains(document.activeElement)) $('.addbtn', stage)?.focus();
       return;
     }
     if (act === 'axis' && d.axis !== v) {
@@ -347,4 +374,5 @@
   resetCounts();
   syncShots();
   render();
+  fire(S.perShot);
 }
