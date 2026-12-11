@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { axisVector, theory, simulate, randomDirection } = require('../src/physics.js');
+const { axisVector, theory, simulate, randomDirection, walk, chain } = require('../src/physics.js');
 
 // Small seeded generator so statistical tests are repeatable.
 function mulberry32(seed) {
@@ -13,6 +13,13 @@ function mulberry32(seed) {
 }
 
 const close = (a, b, eps = 1e-12) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
+const DET = { kind: 'detector' }, BLK = { kind: 'block' };
+const M = (axis, up = DET, down = DET, extra = {}) => ({ axis, mode: 'measure', up, down, out: DET, ...extra });
+const R = (axis, out = DET) => ({ axis, mode: 'recombine', up: DET, down: DET, out });
+const dev = (node) => ({ kind: 'device', node });
+const nodes = (root) => { const a = []; walk(root, (n) => a.push(n)); return a; };
+const th = (root, source) => { const t = theory(root, source); return nodes(root).map((n) => t.get(n)); };
+const sim = (root, count, seed, source) => { const t = simulate(root, count, mulberry32(seed), source); return nodes(root).map((n) => t.get(n)); };
 
 test('axis vectors are unit vectors in the expected directions', () => {
   assert.deepEqual(axisVector({ axis: 'z' }), [0, 0, 1]);
@@ -23,71 +30,86 @@ test('axis vectors are unit vectors in the expected directions', () => {
 });
 
 test('an unpolarized beam splits 50/50 on any axis', () => {
-  for (const d of [{ axis: 'z' }, { axis: 'x' }, { axis: 'n', theta: 37, phi: 200 }]) {
-    const [t] = theory([d]);
+  for (const axis of ['z', 'x', 'y']) {
+    const [t] = th(M(axis));
     assert.equal(t.in, 1); close(t.pUp, 0.5);
   }
+  close(th(M('n', DET, DET, { theta: 37, phi: 200 }))[0].pUp, 0.5);
 });
 
 test('repeating the same measurement gives the same answer', () => {
-  const t = theory([{ axis: 'z', pass: '+' }, { axis: 'z' }]);
+  const t = th(M('z', dev(M('z')), BLK));
   close(t[1].in, 0.5); close(t[1].pUp, 1);
-  const m = theory([{ axis: 'z', pass: '-' }, { axis: 'z' }]);
+  const m = th(M('z', BLK, dev(M('z'))));
   close(m[1].pUp, 0);
 });
 
 test('Z then X is 50/50, and Z X Z brings back spin down', () => {
-  const zx = theory([{ axis: 'z', pass: '+' }, { axis: 'x' }]);
-  close(zx[1].pUp, 0.5);
-  const zxz = theory([{ axis: 'z', pass: '+' }, { axis: 'x', pass: '+' }, { axis: 'z' }]);
+  close(th(M('z', dev(M('x'))))[1].pUp, 0.5);
+  const zxz = th(M('z', dev(M('x', dev(M('z')), BLK)), BLK));
   close(zxz[2].in, 0.25); close(zxz[2].pUp, 0.5);
 });
 
 test('tilted axis follows cos^2(alpha/2)', () => {
-  const t = theory([{ axis: 'z', pass: '+' }, { axis: 'n', theta: 60, phi: 0 }]);
+  const t = th(M('z', dev(M('n', DET, DET, { theta: 60, phi: 0 }))));
   close(t[1].pUp, Math.cos(Math.PI / 6) ** 2);
 });
 
-test('simulation conserves electrons through the chain', () => {
-  const devices = [{ axis: 'z', pass: '+' }, { axis: 'x', pass: '-' }, { axis: 'z' }];
-  const r = simulate(devices, 5000, mulberry32(1));
+test('both beams can be analyzed at once', () => {
+  // Z, then X on each output: four detectors at 25% each.
+  const root = M('z', dev(M('x')), dev(M('x')));
+  const t = th(root);
+  close(t[1].in, 0.5); close(t[2].in, 0.5);
+  close(t[1].pUp, 0.5); close(t[2].pUp, 0.5);
+  const r = sim(root, 4000, 2);
+  assert.equal(r[1].in + r[2].in, 4000);
+  assert.equal(r[1].in, r[0].up);
+  assert.equal(r[2].in, r[0].down);
+});
+
+test('simulation conserves electrons through the tree', () => {
+  const root = M('z', dev(M('x', BLK, dev(M('z')))), dev(R('y', dev(M('n', DET, DET, { theta: 20, phi: 40 })))));
+  const r = sim(root, 5000, 1);
   assert.equal(r[0].in, 5000);
-  r.forEach((t) => assert.equal(t.up + t.down, t.in));
+  for (const t of r) if (t.up + t.down) assert.equal(t.up + t.down, t.in);
   assert.equal(r[1].in, r[0].up);
   assert.equal(r[2].in, r[1].down);
+  assert.equal(r[3].in, r[0].down);
+  assert.equal(r[3].up + r[3].down, 0);
+  assert.equal(r[4].in, r[3].in);
 });
 
 test('simulated counts agree with theory within 4 standard deviations', () => {
-  const devices = [{ axis: 'z', pass: '+' }, { axis: 'n', theta: 60, phi: 30, pass: '+' }, { axis: 'y' }];
+  const root = M('z', dev(M('n', dev(M('y')), DET, { theta: 60, phi: 30 })), dev(M('x')));
   const N = 200000;
-  const r = simulate(devices, N, mulberry32(42));
-  const th = theory(devices);
-  r.forEach((t, i) => {
-    const p = th[i].pUp;
-    const sd = Math.sqrt(t.in * p * (1 - p)) || 1;
-    assert.ok(Math.abs(t.up - t.in * p) < 4 * sd, `device ${i}: ${t.up} vs ${t.in * p}`);
-    const inSd = Math.sqrt(N * th[i].in * (1 - th[i].in)) || 1;
-    assert.ok(Math.abs(t.in - N * th[i].in) < 4 * inSd);
+  const r = sim(root, N, 42);
+  const t = th(root);
+  r.forEach((tally, i) => {
+    const p = t[i].pUp;
+    const sd = Math.sqrt(tally.in * p * (1 - p)) || 1;
+    assert.ok(Math.abs(tally.up - tally.in * p) < 4 * sd, `device ${i}: ${tally.up} vs ${tally.in * p}`);
+    const inSd = Math.sqrt(N * t[i].in * (1 - t[i].in)) || 1;
+    assert.ok(Math.abs(tally.in - N * t[i].in) < 4 * inSd);
   });
 });
 
 test('certain outcomes are exact', () => {
-  const r = simulate([{ axis: 'x', pass: '+' }, { axis: 'x' }], 10000, mulberry32(7));
+  const r = sim(M('x', dev(M('x')), BLK), 10000, 7);
   assert.equal(r[1].down, 0);
 });
 
 test('a prepared source sets the incoming state', () => {
-  close(theory([{ axis: 'z' }], { kind: 'prepared', axis: 'z', sign: '+' })[0].pUp, 1);
-  close(theory([{ axis: 'z' }], { kind: 'prepared', axis: 'z', sign: '-' })[0].pUp, 0);
-  close(theory([{ axis: 'z' }], { kind: 'prepared', axis: 'x', sign: '+' })[0].pUp, 0.5);
-  close(theory([{ axis: 'x' }], { kind: 'prepared', axis: 'n', theta: 90, phi: 0, sign: '+' })[0].pUp, 1);
+  close(th(M('z'), { kind: 'prepared', axis: 'z', sign: '+' })[0].pUp, 1);
+  close(th(M('z'), { kind: 'prepared', axis: 'z', sign: '-' })[0].pUp, 0);
+  close(th(M('z'), { kind: 'prepared', axis: 'x', sign: '+' })[0].pUp, 0.5);
+  close(th(M('x'), { kind: 'prepared', axis: 'n', theta: 90, phi: 0, sign: '+' })[0].pUp, 1);
 });
 
 test('a mystery source is found by aligning a device with it', () => {
   const source = { kind: 'mystery', hidden: { theta: 63, phi: 211 } };
-  close(theory([{ axis: 'n', theta: 63, phi: 211 }], source)[0].pUp, 1);
-  const r = simulate([{ axis: 'n', theta: 63, phi: 211 }], 2000, mulberry32(3), source);
-  assert.equal(r[0].down, 0);
+  const root = M('n', DET, DET, { theta: 63, phi: 211 });
+  close(th(root, source)[0].pUp, 1);
+  assert.equal(sim(root, 2000, 3, source)[0].down, 0);
 });
 
 test('random directions are whole degrees in range', () => {
@@ -100,19 +122,23 @@ test('random directions are whole degrees in range', () => {
 });
 
 test('recombining both beams leaves the state unchanged', () => {
-  const devices = [{ axis: 'z', pass: '+' }, { axis: 'x', pass: 'both' }, { axis: 'z' }];
-  const t = theory(devices);
+  const root = M('z', dev(R('x', dev(M('z')))), BLK);
+  const t = th(root);
   assert.equal(t[1].recombined, true);
   close(t[2].in, 0.5); close(t[2].pUp, 1);
-  const r = simulate(devices, 5000, mulberry32(5));
+  const r = sim(root, 5000, 5);
   assert.equal(r[1].up + r[1].down, 0);
   assert.equal(r[2].in, r[0].up);
   assert.equal(r[2].down, 0);
 });
 
-test('the last device measures even if marked both', () => {
-  const t = theory([{ axis: 'z', pass: 'both' }]);
-  assert.equal(t[0].recombined, false);
-  const r = simulate([{ axis: 'z', pass: 'both' }], 1000, mulberry32(6));
-  assert.equal(r[0].up + r[0].down, 1000);
+test('the older chain form converts to the same tree', () => {
+  const root = chain([{ axis: 'z', pass: '+' }, { axis: 'x', pass: 'both' }, { axis: 'z', pass: '-' }]);
+  assert.equal(root.up.kind, 'device');
+  assert.equal(root.down.kind, 'block');
+  assert.equal(root.up.node.mode, 'recombine');
+  const last = root.up.node.out.node;
+  assert.equal(last.up.kind, 'detector');
+  assert.equal(last.down.kind, 'detector');
+  close(th(root)[2].pUp, 1);
 });

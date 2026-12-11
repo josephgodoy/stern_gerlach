@@ -1,0 +1,8 @@
+# Screenshots from local checks
+*.png
+
+# Editors and OS
+.DS_Store
+.vscode/
+.idea/
+node_modules/

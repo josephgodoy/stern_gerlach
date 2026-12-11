@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stern Gerlach</title>
-<meta name="claude:search" content="An interactive simulator of sequential Stern-Gerlach experiments. Chain black-box Stern-Gerlach devices, choose each device's measurement axis and which output beam continues or recombines, pick an unpolarized, prepared or mystery source, fire spin-1/2 electrons singly or in bulk, and read the spin-up and spin-down counts at every device. Drawn in black ink on white like a quantum mechanics textbook figure.">
+<meta name="claude:search" content="An interactive Stern-Gerlach workbench. Build a branching network of black-box Stern-Gerlach devices where every output beam ends in a detector, a block or another device; aim each device on a draggable Bloch sphere, let devices recombine their beams, choose an unpolarized, prepared or mystery source, fire spin-1/2 electrons singly or in bulk, and watch measured fractions converge on the quantum prediction. Includes challenges, undo and shareable links. Drawn in black ink on white like a quantum mechanics textbook figure.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap">
@@ -24,7 +24,7 @@
     </svg>
     <h1>Stern Gerlach</h1>
   </div>
-  <p class="lede">Fire a beam of spin-½ electrons through a chain of Stern–Gerlach devices. Each device measures spin along its axis and splits the beam into spin up (+) and spin down (−). Pick an experiment or build your own, fire the beam, and read the counts under each device.</p>
+  <p class="lede">Fire spin-½ electrons through Stern–Gerlach devices. Each device measures spin along its axis and splits the beam into spin up (+) and spin down (−). Every beam can end in a detector, be blocked, or feed another device, so you can follow both outcomes at once. Click a box to aim it, click a <b class="plus-glyph">+</b> on a beam to add a device, and fire.</p>
 </header>
 
 <section class="band toolbar" aria-label="Beam controls">
@@ -39,6 +39,8 @@
       <option value="zy">Z, then Y</option>
       <option value="zxz">Z, then X, then Z</option>
       <option value="zxbz">Z, then X recombined, then Z</option>
+      <option value="zxx">Z, then X on both beams</option>
+      <option value="zzz">Z, then Z on both beams</option>
       <option value="zn">Z, then tilted 60°</option>
       <option value="px">Prepared |+x⟩, then Z</option>
       <option value="mystery">Mystery spin state</option>
@@ -57,37 +59,56 @@
       <button id="reset">Reset</button>
       <button id="sound" aria-pressed="false">Sound off</button>
     </div>
-    <p class="keys">Keys: <kbd>F</kbd> fire (hold for a burst) · <kbd>S</kbd> stream</p>
+    <p class="keys"><kbd>F</kbd> fire (hold for a burst) · <kbd>S</kbd> stream · <kbd>Ctrl</kbd> <kbd>Z</kbd> undo · <kbd>Del</kbd> remove device</p>
   </div>
 </section>
 
 <main class="band figwrap">
   <figure class="plate">
-    <div class="stage" id="stage"></div>
+    <div class="platebar">
+      <p class="tip">Click a box to inspect it. Click <span class="chip-glyph" aria-hidden="true">+</span><span class="sr">plus</span> to add a device on that beam, or a detector to block its beam.</p>
+      <div class="hist" role="group" aria-label="History">
+        <button id="undo" class="quiet" aria-label="Undo" disabled><span aria-hidden="true">↶</span> Undo</button>
+        <button id="redo" class="quiet" aria-label="Redo" disabled>Redo <span aria-hidden="true">↷</span></button>
+      </div>
+    </div>
+    <div class="stagewrap"><div class="stage" id="stage"></div></div>
     <figcaption>
       <span id="total" aria-live="polite"></span>
       <span id="path" class="path" aria-live="polite" hidden></span>
-      <span class="tip" id="tip">Click a + or − port on a box to choose which beam continues.</span>
     </figcaption>
   </figure>
+  <section class="inspector" id="inspector" aria-label="Inspector"></section>
 </main>
+
+<section class="band challenges" aria-labelledby="ch-title">
+  <div class="ch-head">
+    <h2 id="ch-title">Challenges</h2>
+    <div class="prog" aria-hidden="true"><i id="ch-bar"></i></div>
+    <span id="ch-count" class="ch-count"></span>
+    <button id="ch-reset" class="quiet">Start over</button>
+  </div>
+  <ol id="ch-list" class="ch-list"></ol>
+</section>
 
 <section class="band notes">
   <div>
     <h2>Reading a device</h2>
-    <p>Each card counts the electrons that entered the device and how many left spin up (+) or spin down (−). <span class="up">Red is spin up</span> and <span class="dn">blue is spin down</span>, on the beams, the detectors and the bar. The small mark is the quantum-mechanical prediction, and the bracket under the bar shows where the measured split lands in 95% of runs of this size. Fire more electrons and the bracket tightens.</p>
+    <p><span class="up">Red is spin up</span> and <span class="dn">blue is spin down</span>, on the beams, the detectors and the bars. The bar under each box shows its measured split, with a white mark at the quantum-mechanical prediction. Detectors count the electrons that reach them.</p>
+    <p>Select a device to see its full tally. The bracket under the bar shows where the measured split lands in 95% of runs of this size, and the chart plots the measured fraction as electrons pile up: watch it settle inside the shaded funnel.</p>
     <p>Labels on the beams, such as |+z⟩, name the spin state each beam carries. A black beam is unpolarized or unknown. A blocked beam ends in a black bar.</p>
   </div>
   <div>
     <h2>The rule</h2>
     <p>An electron in state |+<i>n̂</i>₁⟩ leaves a device along <i>n̂</i>₂ spin up with probability (1 + <i>n̂</i>₁·<i>n̂</i>₂)/2 = cos²(α/2), where α is the angle between the axes. An unpolarized beam splits 50/50 on any axis.</p>
-    <p><b>Both</b> sends both beams on and merges them again without recording which path each electron took, as in Feynman’s modified Stern–Gerlach apparatus. Nothing is measured, so the spin state passes through unchanged.</p>
+    <p>On the Bloch sphere, the black arrow is the device’s axis and the colored arrow is the incoming spin. Drag the yellow handle to aim; drag anywhere else on the sphere to turn it. Opposite spin states sit at opposite poles, so α = 180° means a certain spin down.</p>
+    <p>A device set to <b>Recombines</b> merges its two beams again without recording which path each electron took, as in Feynman’s modified Stern–Gerlach apparatus. Nothing is measured, so the spin state passes through unchanged.</p>
     <p>For the tilted axis <i>n̂</i>, θ is measured from Z and φ from X toward Y.</p>
   </div>
   <div>
     <h2>Things to try</h2>
-    <p><b>Z, then Z:</b> every electron comes out spin up. <b>Z, then X, then Z:</b> half come out spin down again, because measuring X erases what Z found. <b>Z, then X recombined, then Z:</b> all spin up again, because no one looked at X.</p>
-    <p><b>Mystery spin state:</b> tilt a device until it reads 100% spin up and you’ll get a celebration. Stuck? Reveal the answer. <b>One electron at a time:</b> pick 1 per shot, turn the sound on, and listen to each electron choose a detector at random.</p>
+    <p><b>Z, then Z:</b> every electron comes out spin up. <b>Z, then X, then Z:</b> half come out spin down again, because measuring X erases what Z found. <b>Z, then X recombined, then Z:</b> all spin up again, because no one looked at X. <b>Z, then X on both beams:</b> four detectors, a quarter each.</p>
+    <p><b>Mystery spin state:</b> drag a device’s handle until it reads 100% spin up and you’ll get a celebration. Stuck? Reveal the answer. <b>One electron at a time:</b> pick 1 per shot, turn the sound on, and watch each electron light up its path.</p>
     <p>The link in the address bar holds your setup, so you can bookmark or share it. The historical experiment (1922) used silver atoms; like most textbooks, this simulation idealizes the beam as spin-½ electrons.</p>
   </div>
 </section>
@@ -99,6 +120,7 @@
     <marker id="arrow-dn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#2563ff"/></marker>
   </defs>
 </svg>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="src/physics.js"></script>
 <script src="src/app.js"></script>
 </body>
